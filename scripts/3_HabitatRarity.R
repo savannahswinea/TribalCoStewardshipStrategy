@@ -57,8 +57,8 @@ means <- sapply(habitats, function(x) {
 
 log <- log(means)
 
-# Normalize to range 0–1 using min-max scaling
-normalized <- (log - min(log)) / (max(log) - min(log))
+# Normalize to range 0 (least rare) to 1 (most rare) using max-min scaling
+normalized <- (max(log) - log) / (max(log) - min(log))
 
 # Create data frame
 habitatRarity <- data.frame(
@@ -69,5 +69,5 @@ habitatRarity <- data.frame(
 
 # Write to CSV
 write.csv(habitatRarity,
-          "HabitatRarity_Normalized.csv",
+          "HabitatRarity.csv",
           row.names = FALSE)

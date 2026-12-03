@@ -61,7 +61,7 @@ habitats <- list(
 )
 
 # Calculate mean presence (proportion of cells equal to 1)
-aoi_means <- sapply(habitats, function(x) {
+aoi_means <- sapply(habitat_rasters, function(x) {
   global(x, "mean", na.rm = TRUE)[1, 1]
 })
 
@@ -69,7 +69,7 @@ aoi_means <- sapply(habitats, function(x) {
 tribe_vect <- vect(tribe)
 
 # Calculate mean within the tribal boundary
-tribe_means <- sapply(habitats, function(x) {
+tribe_means <- sapply(habitat_rasters, function(x) {
   x_tribe <- mask(crop(x, tribe_vect), tribe_vect)
   global(x_tribe, "mean", na.rm = TRUE)[1, 1]
 })
@@ -78,14 +78,18 @@ tribe_means <- sapply(habitats, function(x) {
 Availability <- tribe_means / aoi_means
 
 # Invert values that are less than 1 to represent a departure from 1, preserving magnitude
+# If raw Availability score is 1 (equal representation), set value to 0
 Availability <- ifelse(
-  Availability < 1,
-  -(1 / Availability),
-  Availability
+  Availability == 1,
+  0,
+  ifelse(Availability < 1, -(1 / Availability), Availability)
 )
 
+# If raw Availability score is -Inf (no representation on tribal lands), set value equal to max raw Availability score
+Availability[Availability == -Inf] <- min(Availability[Availability != -Inf], na.rm = TRUE)
+
 # Normalize to 0-1
-normalized <- (Availability - min(Availability, na.rm = TRUE)) /
+normalized <- (max(Availability, na.rm = TRUE) - Availability) /
   (max(Availability, na.rm = TRUE) -
      min(Availability, na.rm = TRUE))
 
